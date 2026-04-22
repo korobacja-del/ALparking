@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+
+<html lang="sq">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Parking</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --panel:#0f1629;
+    --border:#1e2d4a;
+    --accent:#00d4ff;
+    --green:#00ff88;
+    --red:#ff3355;
+    --yellow:#ffcc00;
+    --text:#c8d8f0;
+    --dim:#4a6080;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;min-height:100vh;}
+  body{
+    background:var(--bg);
+    font-family:'Rajdhani',sans-serif;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:30px 16px 50px;
+    background-image:
+      radial-gradient(ellipse at 15% 15%, rgba(0,212,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 85%, rgba(0,255,136,0.04) 0%, transparent 50%);
+  }
+
+/* ── HEADER ── */
+.header{
+text-align:center;
+margin-bottom:28px;
+width:100%;
+}
+.header h1{
+font-size:2.2rem;font-weight:700;
+letter-spacing:5px;text-transform:uppercase;
+color:var(–accent);
+text-shadow:0 0 30px rgba(0,212,255,0.6), 0 0 60px rgba(0,212,255,0.2);
+}
+.header p{
+font-family:‘Share Tech Mono’,monospace;
+font-size:0.68rem;color:var(–dim);letter-spacing:3px;margin-top:6px;
+}
+.live-dot{
+display:inline-block;width:7px;height:7px;border-radius:50%;
+background:var(–green);box-shadow:0 0 8px var(–green);
+animation:blink 1.4s ease-in-out infinite;
+margin-right:6px;vertical-align:middle;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.1}}
+
+/* ── STATS ── */
+.stats-bar{
+display:flex;gap:14px;
+width:100%;max-width:700px;
+margin-bottom:22px;
+}
+.stat-card{
+flex:1;background:var(–panel);
+border:1px solid var(–border);
+border-radius:14px;padding:14px 10px;
+text-align:center;position:relative;overflow:hidden;
+transition:box-shadow .3s;
+}
+.stat-card::before{
+content:’’;position:absolute;top:0;left:0;right:0;height:2px;
+}
+.stat-card.total::before{background:var(–accent);}
+.stat-card.free::before{background:var(–green);}
+.stat-card.busy::before{background:var(–red);}
+.stat-card.total{box-shadow:0 0 20px rgba(0,212,255,0.05);}
+.stat-card.free{box-shadow:0 0 20px rgba(0,255,136,0.05);}
+.stat-card.busy{box-shadow:0 0 20px rgba(255,51,85,0.05);}
+.stat-num{
+font-size:2.4rem;font-weight:700;line-height:1;
+font-family:‘Share Tech Mono’,monospace;
+}
+.stat-card.total .stat-num{color:var(–accent);}
+.stat-card.free  .stat-num{color:var(–green);}
+.stat-card.busy  .stat-num{color:var(–red);}
+.stat-label{
+font-size:0.6rem;letter-spacing:2px;
+text-transform:uppercase;color:var(–dim);margin-top:4px;
+}
+
+/* ── PARK PANEL ── */
+.park-panel{
+background:var(–panel);border:1px solid var(–border);
+border-radius:20px;padding:26px;
+width:100%;max-width:700px;margin-bottom:18px;
+}
+.panel-label{
+font-family:‘Share Tech Mono’,monospace;font-size:0.62rem;
+letter-spacing:3px;text-transform:uppercase;color:var(–dim);margin-bottom:22px;
+}
+
+/* Spots */
+.spots-row{display:flex;gap:13px;margin-bottom:18px;}
+.spot{
+flex:1;background:#070b14;border-radius:14px;
+border:2px solid var(–border);padding:18px 10px;
+text-align:center;position:relative;overflow:hidden;
+transition:all .4s ease;
+}
+.spot.free{
+border-color:var(–green);
+box-shadow:0 0 20px rgba(0,255,136,.15), inset 0 0 30px rgba(0,255,136,.05);
+}
+.spot.busy{
+border-color:var(–red);
+box-shadow:0 0 20px rgba(255,51,85,.15), inset 0 0 30px rgba(255,51,85,.05);
+}
+.spot-glow{
+position:absolute;inset:0;border-radius:12px;pointer-events:none;transition:all .4s;
+}
+.spot.free .spot-glow{background:radial-gradient(ellipse at 50% 120%, rgba(0,255,136,.1), transparent 60%);}
+.spot.busy .spot-glow{background:radial-gradient(ellipse at 50% 120%, rgba(255,51,85,.1), transparent 60%);}
+.spot-num{
+font-family:‘Share Tech Mono’,monospace;font-size:0.58rem;
+letter-spacing:2px;color:var(–dim);margin-bottom:10px;
+}
+.car-ico{
+font-size:2rem;display:block;margin-bottom:8px;
+transition:all .4s;
+}
+.spot.free .car-ico{opacity:.12;transform:scale(.8);}
+.spot.busy .car-ico{opacity:1;transform:scale(1);}
+.spot-lbl{
+font-size:0.7rem;font-weight:700;
+letter-spacing:2px;text-transform:uppercase;
+}
+.spot.free .spot-lbl{color:var(–green);}
+.spot.busy .spot-lbl{color:var(–red);}
+.spot-bar{
+position:absolute;left:0;right:0;bottom:0;
+height:3px;border-radius:0 0 12px 12px;
+transition:all .4s;
+}
+.spot.free .spot-bar{background:var(–green);box-shadow:0 0 8px var(–green);}
+.spot.busy .spot-bar{background:var(–red);box-shadow:0 0 8px var(–red);}
+
+/* Road */
+.road{
+background:#0d1520;border:1px solid var(–border);
+border-radius:8px;height:46px;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 18px;position:relative;overflow:hidden;margin-bottom:16px;
+}
+.road::after{
+content:’’;position:absolute;left:0;right:0;top:50%;height:2px;
+background:repeating-linear-gradient(
+90deg, var(–yellow) 0, var(–yellow) 16px,
+transparent 16px, transparent 34px
+);
+opacity:.2;
+}
+.road-lbl{
+font-family:‘Share Tech Mono’,monospace;
+font-size:0.58rem;letter-spacing:2px;color:var(–dim);
+position:relative;z-index:1;
+}
+
+/* Gate */
+.gate{display:flex;align-items:center;gap:12px;padding:4px 2px;}
+.gate-ico{
+width:44px;height:44px;border-radius:10px;
+background:rgba(0,212,255,.08);border:1px solid var(–accent);
+display:flex;align-items:center;justify-content:center;font-size:1.25rem;
+box-shadow:0 0 14px rgba(0,212,255,.15);flex-shrink:0;
+transition:all .3s;
+}
+.gate-info{flex:1;}
+.gate-name{font-size:0.8rem;font-weight:700;letter-spacing:1px;color:var(–accent);}
+.gate-st{
+font-family:‘Share Tech Mono’,monospace;
+font-size:0.6rem;margin-top:3px;transition:color .3s;
+}
+.gate-st.open{color:var(–green);}
+.gate-st.closed{color:var(–red);}
+.gate-barrier{
+width:64px;height:9px;border-radius:5px;flex-shrink:0;
+transition:transform .7s cubic-bezier(.4,0,.2,1), background .3s;
+transform-origin:left center;
+}
+.gate-barrier.open{
+background:var(–green);transform:rotate(-90deg);
+box-shadow:0 0 10px var(–green);
+}
+.gate-barrier.closed{
+background:var(–red);transform:rotate(0deg);
+box-shadow:0 0 10px var(–red);
+}
+
+/* ── LOG ── */
+.log-panel{
+background:var(–panel);border:1px solid var(–border);
+border-radius:20px;padding:24px;
+width:100%;max-width:700px;margin-bottom:18px;
+}
+.log-head{
+display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+}
+.log-title{
+font-family:‘Share Tech Mono’,monospace;font-size:0.62rem;
+letter-spacing:3px;text-transform:uppercase;color:var(–dim);
+}
+.log-clr{
+font-family:‘Share Tech Mono’,monospace;font-size:0.58rem;
+color:var(–dim);background:none;border:1px solid var(–border);
+border-radius:5px;padding:3px 10px;cursor:pointer;
+transition:all .2s;text-transform:uppercase;letter-spacing:1px;
+}
+.log-clr:hover{border-color:var(–accent);color:var(–accent);}
+.log-list{
+display:flex;flex-direction:column;gap:6px;
+max-height:180px;overflow-y:auto;
+}
+.log-list::-webkit-scrollbar{width:3px;}
+.log-list::-webkit-scrollbar-thumb{background:var(–border);border-radius:2px;}
+.log-row{
+display:flex;align-items:center;gap:10px;
+padding:7px 10px;border-radius:7px;
+background:rgba(255,255,255,.02);
+border-left:2px solid transparent;
+animation:fadeIn .3s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.log-row.entry{border-color:var(–green);}
+.log-row.exit{border-color:var(–red);}
+.log-row.rfid{border-color:var(–accent);}
+.log-row.warn{border-color:var(–yellow);}
+.log-t{font-family:‘Share Tech Mono’,monospace;font-size:0.58rem;color:var(–dim);white-space:nowrap;}
+.log-i{font-size:.85rem;}
+.log-m{font-size:.73rem;color:var(–text);flex:1;}
+.log-empty{
+font-family:‘Share Tech Mono’,monospace;font-size:.62rem;
+color:var(–dim);text-align:center;padding:18px;letter-spacing:2px;
+}
+
+/* ── NAV BTN ── */
+.nav-btn{
+display:inline-flex;align-items:center;gap:8px;
+background:var(–accent);color:#0a0e1a;border:none;
+border-radius:11px;padding:12px 28px;
+font-family:‘Rajdhani’,sans-serif;font-size:.9rem;
+font-weight:700;letter-spacing:2px;text-transform:uppercase;
+cursor:pointer;text-decoration:none;transition:all .25s;
+box-shadow:0 0 22px rgba(0,212,255,.35);
+margin-bottom:18px;
+}
+.nav-btn:hover{
+background:#22e0ff;
+box-shadow:0 0 32px rgba(0,212,255,.6);
+transform:translateY(-2px);
+}
+
+/* ── CONN BAR ── */
+.conn-bar{
+display:flex;align-items:center;gap:10px;
+padding:10px 18px;border-radius:10px;
+background:var(–panel);border:1px solid var(–border);
+font-family:‘Share Tech Mono’,monospace;
+font-size:.6rem;color:var(–dim);letter-spacing:1px;
+width:100%;max-width:700px;
+transition:border-color .2s;
+}
+.conn-bar.clickable{cursor:pointer;}
+.conn-bar.clickable:hover{border-color:var(–accent);}
+.conn-dot{
+width:8px;height:8px;border-radius:50%;
+background:var(–dim);flex-shrink:0;transition:all .3s;
+}
+.conn-dot.connected{
+background:var(–green);
+box-shadow:0 0 8px var(–green);
+animation:blink 2s infinite;
+}
+.conn-dot.waiting{
+background:var(–yellow);
+box-shadow:0 0 8px var(–yellow);
+animation:blink .8s infinite;
+}
+.conn-dot.error{
+background:var(–red);
+box-shadow:0 0 8px var(–red);
+}
+
+/* IP Input */
+.ip-section{
+width:100%;max-width:700px;
+margin-bottom:16px;
+display:flex;gap:10px;align-items:center;
+}
+.ip-input{
+flex:1;background:var(–panel);
+border:1px solid var(–border);border-radius:9px;
+padding:10px 16px;
+font-family:‘Share Tech Mono’,monospace;
+font-size:.75rem;color:var(–text);
+outline:none;transition:border-color .2s;
+letter-spacing:1px;
+}
+.ip-input::placeholder{color:var(–dim);}
+.ip-input:focus{border-color:var(–accent);}
+.ip-btn{
+background:var(–accent);color:#0a0e1a;border:none;
+border-radius:9px;padding:10px 20px;
+font-family:‘Rajdhani’,sans-serif;font-size:.85rem;
+font-weight:700;letter-spacing:2px;text-transform:uppercase;
+cursor:pointer;transition:all .2s;white-space:nowrap;
+box-shadow:0 0 14px rgba(0,212,255,.3);
+}
+.ip-btn:hover{background:#22e0ff;}
+.ip-label{
+font-family:‘Share Tech Mono’,monospace;
+font-size:0.62rem;letter-spacing:2px;
+color:var(–dim);margin-bottom:8px;
+width:100%;max-width:700px;
+text-transform:uppercase;
+}
+</style>
+
+</head>
+<body>
+
+  <div class="header">
+    <h1>Smart Parking</h1>
+    <p><span class="live-dot"></span>LIVE MONITOR — SHESHI SKËNDERBEJ, TIRANË</p>
+  </div>
+
+  <!-- Stats -->
+
+  <div class="stats-bar">
+    <div class="stat-card total">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Totali</div>
+    </div>
+    <div class="stat-card free">
+      <div class="stat-num" id="freeCount">3</div>
+      <div class="stat-label">Të Lira</div>
+    </div>
+    <div class="stat-card busy">
+      <div class="stat-num" id="busyCount">0</div>
+      <div class="stat-label">Të Zëna</div>
+    </div>
+  </div>
+
+  <!-- Parking Panel -->
+
+  <div class="park-panel">
+    <div class="panel-label">// harta e parking-ut</div>
+    <div class="spots-row">
+      <div class="spot free" id="spot1">
+        <div class="spot-glow"></div>
+        <div class="spot-num">VENDI 01</div>
+        <span class="car-ico">🚗</span>
+        <div class="spot-lbl" id="lbl1">I Lirë</div>
+        <div class="spot-bar"></div>
+      </div>
+      <div class="spot free" id="spot2">
+        <div class="spot-glow"></div>
+        <div class="spot-num">VENDI 02</div>
+        <span class="car-ico">🚗</span>
+        <div class="spot-lbl" id="lbl2">I Lirë</div>
+        <div class="spot-bar"></div>
+      </div>
+      <div class="spot free" id="spot3">
+        <div class="spot-glow"></div>
+        <div class="spot-num">VENDI 03</div>
+        <span class="car-ico">🚗</span>
+        <div class="spot-lbl" id="lbl3">I Lirë</div>
+        <div class="spot-bar"></div>
+      </div>
+    </div>
+
+
+<div class="road">
+  <span class="road-lbl">◄◄ DALJE</span>
+  <span class="road-lbl">RRUGA KRYESORE</span>
+  <span class="road-lbl">HYRJE ►►</span>
+</div>
+
+<div class="gate">
+  <div class="gate-ico" id="gIco">🔒</div>
+  <div class="gate-info">
+    <div class="gate-name">PORTA RFID</div>
+    <div class="gate-st closed" id="gSt">● MBYLLUR</div>
+  </div>
+  <div class="gate-barrier closed" id="gBar"></div>
+</div>
+
+
+  </div>
+
+  <!-- Log -->
+
+  <div class="log-panel">
+    <div class="log-head">
+      <div class="log-title">// log i aktivitetit</div>
+      <button class="log-clr" onclick="clearLog()">Pastro</button>
+    </div>
+    <div class="log-list" id="logList">
+      <div class="log-empty" id="emptyMsg">— Asnjë aktivitet ende —</div>
+    </div>
+  </div>
+
+  <!-- Navigate -->
+
+<a class="nav-btn"
+href="https://www.google.com/maps/dir/?api=1&destination=41.3285,19.8184"
+target="_blank">
+📍 Navigo tek Parking-u
+</a>
+
+  <!-- IP Input -->
+
+  <div class="ip-label">// adresa ip e esp32</div>
+  <div class="ip-section">
+    <input class="ip-input" id="ipInput"
+           type="text" placeholder="192.168.1.100"
+           value="192.168.1.100"/>
+    <button class="ip-btn" onclick="connectWS()">Lidhu</button>
+  </div>
+
+  <!-- Connection Status -->
+
+  <div class="conn-bar" id="connBar">
+    <div class="conn-dot waiting" id="connDot"></div>
+    <span id="connText">DUKE PRITUR LIDHJEN ME ESP32...</span>
+  </div>
+
+<script>
+  const spots = { 1: false, 2: false, 3: false };
+  let ws = null;
+  let reconnectTimer = null;
+
+  // ── SPOT UPDATE ──
+  function setSpot(n, occupied) {
+    spots[n] = occupied;
+    document.getElementById('spot' + n).className = occupied ? 'spot busy' : 'spot free';
+    document.getElementById('lbl'  + n).textContent = occupied ? 'E Zënë' : 'I Lirë';
+    refreshStats();
+  }
+
+  function refreshStats() {
+    const busy = Object.values(spots).filter(Boolean).length;
+    document.getElementById('busyCount').textContent = busy;
+    document.getElementById('freeCount').textContent = 3 - busy;
+  }
+
+  // ── GATE ──
+  function setGate(open) {
+    document.getElementById('gBar').className  = open ? 'gate-barrier open'  : 'gate-barrier closed';
+    document.getElementById('gSt').className   = open ? 'gate-st open'       : 'gate-st closed';
+    document.getElementById('gSt').textContent = open ? '● HAPUR'            : '● MBYLLUR';
+    document.getElementById('gIco').textContent= open ? '🔓'                 : '🔒';
+    if (open) {
+      addLog('rfid', '🔓', 'Karta RFID — porta u hap');
+      setTimeout(() => setGate(false), 3500);
+    }
+  }
+
+  // ── LOG ──
+  function addLog(type, icon, msg) {
+    const list  = document.getElementById('logList');
+    const empty = document.getElementById('emptyMsg');
+    if (empty) empty.remove();
+    const time = new Date().toTimeString().slice(0, 8);
+    const row  = document.createElement('div');
+    row.className = log-row ${type};
+    row.innerHTML =
+      <span class="log-t">${time}</span> +
+      <span class="log-i">${icon}</span> +
+      <span class="log-m">${msg}</span>;
+    list.prepend(row);
+    const all = list.querySelectorAll('.log-row');
+    if (all.length > 40) all[all.length - 1].remove();
+  }
+
+  function clearLog() {
+    document.getElementById('logList').innerHTML =
+      '<div class="log-empty" id="emptyMsg">— Asnjë aktivitet ende —</div>';
+  }
+
+  // ── WEBSOCKET ──
+  function connectWS() {
+    const ip = document.getElementById('ipInput').value.trim();
+    if (!ip) return;
+
+    if (ws) { ws.close(); ws = null; }
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+
+    setStatus('waiting', DUKE U LIDHUR ME ${ip}...);
+
+    ws = new WebSocket(ws://${ip}:81);
+
+    ws.onopen = () => {
+      setStatus('connected', I LIDHUR — ${ip}:81 ✓);
+      addLog('rfid', '🔗', Lidhja me ESP32 u krijua (${ip}));
+    };
+
+    ws.onmessage = (event) => {
+      const msg = event.data.trim();
+      handleMessage(msg);
+    };
+
+    ws.onerror = () => {
+      setStatus('error', 'GABIM LIDHJEJE — KONTROLLO IP-NE');
+    };
+
+    ws.onclose = () => {
+      setStatus('waiting', 'LIDHJA U NDËRPRE — DUKE RIPROVUAR...');
+      addLog('warn', '⚠️', 'Lidhja me ESP32 u ndërpre');
+      reconnectTimer = setTimeout(() => connectWS(), 4000);
+    };
+  }
+
+  // ── HANDLE MSG ──
+  // FORMAT: DATA:XYZ:N  ku X,Y,Z = 0/1 per spot 1,2,3 dhe N=numri i makinave
+  // FORMAT: GATE:1  → hap portën
+  // FORMAT: FULL   → parking plot
+  function handleMessage(msg) {
+    if (msg.startsWith('DATA:')) {
+      const parts = msg.split(':');
+      const state = parts[1]; // p.sh "101"
+      const cars  = parseInt(parts[2]);
+      for (let i = 0; i < 3; i++) {
+        const wasOccupied = spots[i + 1];
+        const nowOccupied = state[i] === '1';
+        if (wasOccupied !== nowOccupied) {
+          setSpot(i + 1, nowOccupied);
+          addLog(
+            nowOccupied ? 'entry' : 'exit',
+            nowOccupied ? '🚗' : '✅',
+            nowOccupied ? Makina parkuar — Vendi 0${i+1} : Vendi 0${i+1} u lirua
+          );
+        } else {
+          setSpot(i + 1, nowOccupied);
+        }
+      }
+    } else if (msg === 'GATE:1') {
+      setGate(true);
+    } else if (msg === 'FULL') {
+      addLog('warn', '⛔', 'Parking i plotë — nuk ka vende të lira');
+    }
+  }
+
+  function setStatus(type, text) {
+    const dot  = document.getElementById('connDot');
+    const span = document.getElementById('connText');
+    dot.className = conn-dot ${type};
+    span.textContent = text;
+  }
+
+  // Auto-connect nese ka IP te ruajtur
+  window.addEventListener('load', () => {
+    const savedIP = localStorage.getItem('esp32ip');
+    if (savedIP) {
+      document.getElementById('ipInput').value = savedIP;
+    }
+  });
+
+  document.getElementById('ipInput').addEventListener('change', () => {
+    localStorage.setItem('esp32ip', document.getElementById('ipInput').value.trim());
+  });
+</script>
+
+</body>
+</html>
